@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Navigation Demo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121833;
+      --text: #eaf0ff;
+      --muted: #a9b3d3;
+      --accent: #7aa2ff;
+      --accent-2: #00d4ff;
+    }.light {
+  --bg: #f7f9ff;
+  --panel: #ffffff;
+  --text: #0d1224;
+  --muted: #596080;
+  --accent: #345cff;
+  --accent-2: #0ea5e9;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: radial-gradient(1200px 800px at 20% -10%, rgba(122,162,255,.12), transparent 60%),
+              radial-gradient(1200px 800px at 120% 10%, rgba(14,165,233,.12), transparent 60%),
+              var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+header {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: saturate(140%) blur(8px);
+  background: color-mix(in lab, var(--bg) 75%, transparent);
+  border-bottom: 1px solid color-mix(in lab, var(--text) 8%, transparent);
+}
+
+.container { max-width: 1080px; margin: 0 auto; padding: 16px; }
+
+nav {
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+}
+
+.brand { font-weight: 800; letter-spacing: .4px; display: flex; align-items: center; gap: 10px; }
+.brand .dot { width: 10px; height: 10px; border-radius: 999px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 16px color-mix(in lab, var(--accent) 60%, transparent); }
+
+.nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.nav-links a {
+  text-decoration: none; color: var(--muted);
+  padding: 8px 12px; border-radius: 14px; font-weight: 600; font-size: 14px;
+}
+.nav-links a.active { color: var(--text); background: color-mix(in lab, var(--accent) 18%, transparent); }
+.nav-links a:hover { color: var(--text); }
+
+.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--panel); color: var(--text);
+  padding: 8px 12px; border-radius: 999px; border: 1px solid color-mix(in lab, var(--text) 10%, transparent);
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  font-weight: 600; font-size: 14px;
+}
+
+.chip .led { width: 10px; height: 10px; border-radius: 50%; background: #f43f5e; box-shadow: 0 0 8px #f43f5e; transition: .25s; }
+.chip.active .led { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+
+button {
+  border: none; cursor: pointer; font: inherit; color: inherit;
+  background: linear-gradient(135deg, color-mix(in lab, var(--accent) 35%, #0000), color-mix(in lab, var(--accent-2) 35%, #0000));
+  border: 1px solid color-mix(in lab, var(--text) 8%, transparent);
+  padding: 10px 14px; border-radius: 16px; font-weight: 700; letter-spacing: .2px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+
+button:active { transform: translateY(1px); }
+
+main { scroll-behavior: smooth; }
+
+.hero {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center;
+  padding: 48px 16px 16px;
+}
+
+@media (max-width: 900px){ .hero { grid-template-columns: 1fr; } }
+
+.card { background: var(--panel); border-radius: 24px; padding: 24px; border: 1px solid color-mix(in lab, var(--text) 10%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.card h1 { margin: 0 0 10px; font-size: clamp(26px, 3vw + 14px, 40px); line-height: 1.2; }
+.muted { color: var(--muted); }
+
+.status { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.status code {
+  display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: #00000030; padding: 6px 10px; border-radius: 10px; border: 1px dashed color-mix(in lab, var(--text) 12%, transparent); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+section { padding: 64px 16px; }
+section h2 { margin: 0 0 10px; font-size: 28px; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px){ .grid { grid-template-columns: 1fr; } }
+
+.foot { padding: 24px 16px 80px; text-align: center; color: var(--muted); }
+
+.kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background: #00000030; padding: 2px 6px; border-radius: 6px; border: 1px solid color-mix(in lab, var(--text) 8%, transparent); }
+
+.search { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in lab, var(--text) 12%, transparent); background: color-mix(in lab, var(--bg) 70%, transparent); color: var(--text); }
+
+.hidden { display: none !important; }
+
+  </style>
+</head>
+<body class="">
+  <header>
+    <div class="container">
+      <nav>
+        <div class="brand"><span class="dot"></span> VoiceNav</div>
+        <div class="nav-links" id="navLinks">
+          <a href="#home" data-section="home" class="active">Home</a>
+          <a href="#about" data-section="about">About</a>
+          <a href="#services" data-section="services">Services</a>
+          <a href="#contact" data-section="contact">Contact</a>
+        </div>
+        <div class="controls">
+          <div id="recStatus" class="chip" title="Microphone status">
+            <span class="led" aria-hidden="true"></span>
+            <span id="recLabel">Idle</span>
+          </div>
+          <button id="micBtn" aria-pressed="false" aria-label="Start listening (shortcut: M)">🎤 Start</button>
+          <button id="ttsBtn" aria-label="Mute or unmute voice feedback">🔈 Voice On</button>
+          <button id="themeBtn" aria-label="Toggle theme">🌓 Theme</button>
+        </div>
+      </nav>
+    </div>
+  </header>  <main>
+    <div class="container hero" id="home">
+      <div class="card">
+        <h1>Hands‑free navigation for your website</h1>
+        <p class="muted">Say things like <span class="kbd">go to services</span>, <span class="kbd">scroll down</span>, <span class="kbd">open contact</span>, <span class="kbd">dark mode on</span>, <span class="kbd">increase font</span>, or <span class="kbd">search for design</span>.</p>
+        <div class="status">
+          <div class="status-row"><strong>Heard:</strong> <code id="heard">(nothing yet)</code></div>
+          <div class="status-row"><strong>Interpreted:</strong> <code id="intent">—</code></div>
+          <div class="status-row"><strong>Support:</strong> <code id="support">Detecting…</code></div>
+        </div>
+        <div style="margin-top: 14px; display:flex; gap: 10px; flex-wrap: wrap;">
+          <input id="search" class="search" type="text" placeholder="Try typing here, or say ‘search for …’" />
+        </div>
+      </div>
+      <div class="card">
+        <h2>Quick commands</h2>
+        <ul>
+          <li><b>Navigation:</b> go to/open <i>home</i> | <i>about</i> | <i>services</i> | <i>contact</i></li>
+          <li><b>Scrolling:</b> scroll down/up | top | bottom</li>
+          <li><b>Theme:</b> dark mode on/off, light mode</li>
+          <li><b>Voice:</b> mute | unmute | stop speaking</li>
+          <li><b>Font:</b> increase font | decrease font | reset font</li>
+          <li><b>Search:</b> search for <i>keyword</i></li>
+          <li><b>Help:</b> help | what can you do</li>
+        </ul>
+        <p class="muted">Keyboard: press <span class="kbd">M</span> to toggle the mic. The site will also speak confirmations using your browser’s Text‑to‑Speech.</p>
+      </div>
+    </div><section id="about" class="container">
+  <h2>About</h2>
+  <p>VoiceNav is a minimal example showing how to use the Web Speech API (<em>SpeechRecognition</em> + <em>SpeechSynthesis</em>) to control page navigation and actions. No external libraries needed.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Privacy</h3>
+      <p>Audio is processed by your browser. Depending on your browser, speech recognition may use a cloud service. Nothing on this page is sent anywhere by the code itself.</p>
+    </div>
+    <div class="card">
+      <h3>Compatibility</h3>
+      <p>Best in Chromium‑based browsers (Chrome, Edge). Safari supports speech <em>synthesis</em> but recognition is limited. Firefox currently lacks built‑in recognition.</p>
+    </div>
+    <div class="card">
+      <h3>Extensible</h3>
+      <p>You can add your own commands by editing the <span class="kbd">handleCommand()</span> function below.</p>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="container">
+  <h2>Services</h2>
+  <div class="grid" id="serviceGrid">
+    <div class="card service"><h3>Design Systems</h3><p>Create consistent UI libraries.</p></div>
+    <div class="card service"><h3>Accessibility Audits</h3><p>Make apps inclusive and compliant.</p></div>
+    <div class="card service"><h3>Performance Tuning</h3><p>Speed up your site.</p></div>
+    <div class="card service"><h3>SEO Essentials</h3><p>Improve discoverability.</p></div>
+    <div class="card service"><h3>PWA Upgrades</h3><p>Make your site installable.</p></div>
+    <div class="card service"><h3>Testing Strategy</h3><p>Ship with confidence.</p></div>
+  </div>
+</section>
+
+<section id="contact" class="container">
+  <h2>Contact</h2>
+  <div class="card">
+    <p>Say <span class="kbd">open contact</span> or <span class="kbd">go to contact</span> to jump here.</p>
+    <form onsubmit="event.preventDefault(); speak('Thanks! We\'ll be in touch.'); alert('Form sent (demo).'); this.reset();">
+      <div style="display:grid; gap: 10px; grid-template-columns: 1fr 1fr;">
+        <input required placeholder="Name" style="padding:12px; border-radius:12px; border:1px solid color-mix(in lab, var(--text) 12%, transparent); background: color-mix(in lab, var(--bg) 70%, transparent); color: var(--text);">
+        <input required type="email" placeholder="Email" style="padding:12px; border-radius:12px; border:1px solid color-mix(in lab, var(--text) 12%, transparent); background: color-mix(in lab, var(--bg) 70%, transparent); color: var(--text);">
+      </div>
+      <textarea rows="4" placeholder="Message" style="margin-top:10px; width:100%; padding:12px; border-radius:12px; border:1px solid color-mix(in lab, var(--text) 12%, transparent); background: color-mix(in lab, var(--bg) 70%, transparent); color: var(--text);"></textarea>
+      <div style="margin-top:10px;"><button type="submit">Send</button></div>
+    </form>
+  </div>
+</section>
+
+<div class="foot">© <span id="year"></span> VoiceNav Demo • Built with HTML, CSS & JavaScript</div>
+
+  </main>  <script>
+    // ===== Utilities =====
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    const heardEl = $('#heard');
+    const intentEl = $('#intent');
+    const supportEl = $('#support');
+    const micBtn = $('#micBtn');
+    const ttsBtn = $('#ttsBtn');
+    const themeBtn = $('#themeBtn');
+    const recStatus = $('#recStatus');
+    const navLinks = $$('#navLinks a');
+    const searchInput = $('#search');
+    const serviceCards = $$('.service');
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Theme persistence
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') document.body.classList.add('light');
+
+    function setActive(sectionId){
+      navLinks.forEach(a => a.classList.toggle('active', a.dataset.section === sectionId));
+    }
+
+    // Observe sections to highlight nav
+    const obs = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActive(visible.target.id);
+    }, { threshold: [0.5], rootMargin: '0px 0px -40% 0px' });
+
+    ['home','about','services','contact'].forEach(id => obs.observe(document.getElementById(id)));
+
+    // ===== Speech synthesis (TTS) =====
+    let voiceOn = (localStorage.getItem('voiceOn') ?? 'true') === 'true';
+    updateTTSLabel();
+
+    function speak(text){
+      if (!voiceOn) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1; u.pitch = 1; u.volume = 1;
+      // Prefer an English voice if available
+      const voices = speechSynthesis.getVoices();
+      const en = voices.find(v => /en-/i.test(v.lang));
+      if (en) u.voice = en;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+
+    function updateTTSLabel(){
+      ttsBtn.textContent = voiceOn ? '🔈 Voice On' : '🔇 Voice Off';
+    }
+
+    ttsBtn.addEventListener('click', () => {
+      voiceOn = !voiceOn; localStorage.setItem('voiceOn', String(voiceOn));
+      if (!voiceOn) speechSynthesis.cancel();
+      updateTTSLabel();
+    });
+
+    // ===== Speech recognition (ASR) =====
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let listening = false;
+
+    function updateMicUI(){
+      recStatus.classList.toggle('active', listening);
+      $('#recLabel').textContent = listening ? 'Listening…' : 'Idle';
+      micBtn.textContent = listening ? '🛑 Stop' : '🎤 Start';
+      micBtn.setAttribute('aria-pressed', String(listening));
+    }
+
+    if (!SR){
+      supportEl.textContent = 'SpeechRecognition not available (try Chrome/Edge).';
+      micBtn.disabled = true; micBtn.title = 'Your browser does not support speech recognition';
+    } else {
+      supportEl.textContent = 'OK (Web Speech API ready)';
+      recognition = new SR();
+      recognition.continuous = true;
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+
+      recognition.onstart = () => { listening = true; updateMicUI(); };
+      recognition.onend = () => { listening = false; updateMicUI(); };
+      recognition.onerror = (e) => { console.error('ASR error', e); speak('I had trouble hearing you.'); };
+
+      let finalTranscript = '';
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++){
+          const res = event.results[i];
+          if (res.isFinal) finalTranscript += res[0].transcript + ' ';
+          else interim += res[0].transcript;
+        }
+        const shown = (finalTranscript + ' ' + interim).trim();
+        heardEl.textContent = shown || '(nothing yet)';
+
+        const latest = (interim || finalTranscript).trim().toLowerCase();
+        if (latest) {
+          const handled = handleCommand(latest);
+          if (handled) { intentEl.textContent = handled; finalTranscript = ''; }
+        }
+      };
+    }
+
+    function startStop(){ if (!recognition) return; listening ? recognition.stop() : recognition.start(); }
+
+    micBtn.addEventListener('click', startStop);
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'm') { e.preventDefault(); startStop(); }
+    });
+
+    // ===== Command handling =====
+    function handleCommand(text){
+      const t = text.trim();
+
+      // Normalize common phrases
+      const goRe = /^(go|open|navigate|take) (to )?/;
+      if (/^(help|what can you do)/.test(t)) { help(); return 'help'; }
+
+      if (/^(dark mode on|enable dark|dark mode)$/i.test(t)) { setTheme('dark'); return 'theme: dark'; }
+      if (/^(dark mode off|light mode|enable light)$/i.test(t)) { setTheme('light'); return 'theme: light'; }
+
+      if (/^(mute|be quiet|stop speaking)/i.test(t)) { voiceOn=false; localStorage.setItem('voiceOn','false'); speechSynthesis.cancel(); updateTTSLabel(); speak(''); return 'voice: off'; }
+      if (/^(unmute|voice on|talk to me)/i.test(t)) { voiceOn=true; localStorage.setItem('voiceOn','true'); updateTTSLabel(); speak('Voice enabled.'); return 'voice: on'; }
+
+      if (/^(increase font|bigger text|zoom in)/i.test(t)) { adjustFont(1); return 'font: increase'; }
+      if (/^(decrease font|smaller text|zoom out)/i.test(t)) { adjustFont(-1); return 'font: decrease'; }
+      if (/^(reset font|default font)/i.test(t)) { adjustFont(0, true); return 'font: reset'; }
+
+      if (/^(scroll down|page down)/i.test(t)) { window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' }); speak('Scrolling down'); return 'scroll: down'; }
+      if (/^(scroll up|page up)/i.test(t)) { window.scrollBy({ top: -window.innerHeight * 0.8, behavior: 'smooth' }); speak('Scrolling up'); return 'scroll: up'; }
+      if (/^(top|go to top)/i.test(t)) { window.scrollTo({ top: 0, behavior: 'smooth' }); speak('Top'); return 'scroll: top'; }
+      if (/^(bottom|go to bottom)/i.test(t)) { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); speak('Bottom'); return 'scroll: bottom'; }
+
+      const navMatch = t.match(goRe) ? t.replace(goRe, '') : null;
+      const targets = ['home','about','services','contact'];
+      if (navMatch){
+        const target = targets.find(s => navMatch.includes(s));
+        if (target){ goToSection(target); return nav: ${target}; }
+      }
+
+      const searchMatch = t.match(/^(find|search (for )?)(?<q>.+)$/i);
+      if (searchMatch){ filterServices(searchMatch.groups.q.trim()); return search: ${searchMatch.groups.q.trim()}; }
+
+      // Short navigation like "services" alone
+      if (targets.includes(t.split(' ')[0])) { goToSection(t.split(' ')[0]); return nav: ${t.split(' ')[0]}; }
+
+      return '';
+    }
+
+    function help(){
+      const m = 'You can say: go to home, about, services, or contact; scroll up or down; dark mode on/off; increase or decrease font; search for a keyword; or say help.';
+      speak(m); alert(m);
+    }
+
+    function goToSection(id){
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActive(id); speak(Opening ${id});
+    }
+
+    function setTheme(mode){
+      const isLight = mode === 'light';
+      document.body.classList.toggle('light', isLight);
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+      speak(isLight ? 'Light mode' : 'Dark mode');
+    }
+
+    let fontScale = parseFloat(localStorage.getItem('fontScale') || '1');
+    applyFontScale();
+
+    function adjustFont(delta, reset=false){
+      if (reset) fontScale = 1; else fontScale = Math.min(1.5, Math.max(0.75, fontScale + delta * 0.1));
+      localStorage.setItem('fontScale', String(fontScale));
+      applyFontScale();
+      speak('Font adjusted');
+    }
+
+    function applyFontScale(){ document.documentElement.style.fontSize = (fontScale * 100) + '%'; }
+
+    // Search filter for services
+    function filterServices(q){
+      searchInput.value = q;
+      const term = q.trim().toLowerCase();
+      serviceCards.forEach(card => {
+        const hay = card.textContent.toLowerCase();
+        card.classList.toggle('hidden', term && !hay.includes(term));
+      });
+      speak(term ? Searching for ${term} : 'Cleared search');
+      if ($('#services')) $('#services').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    searchInput.addEventListener('input', (e) => filterServices(e.target.value));
+
+    // Theme toggle button
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.body.classList.toggle('light');
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    });
+
+    // Prevent TTS from reading while the user is speaking
+    if ('onvoiceschanged' in speechSynthesis){ speechSynthesis.onvoiceschanged = () => {}; }
+  </script></body>
+</html>
